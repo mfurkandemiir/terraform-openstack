@@ -1,0 +1,35 @@
+[control]
+%{ for name in controller_names ~}
+${name} ansible_host=${controllers[name].mgmt_ip}
+%{ endfor ~}
+
+[network]
+%{ for name in controller_names ~}
+${name} ansible_host=${controllers[name].mgmt_ip}
+%{ endfor ~}
+
+[compute]
+%{ for name in compute_names ~}
+${name} ansible_host=${computes[name].mgmt_ip}
+%{ endfor ~}
+
+[monitoring]
+${first_controller} ansible_host=${controllers[first_controller].mgmt_ip}
+
+[storage]
+%{ for name in all_node_names ~}
+${name} ansible_host=${nodes[name].mgmt_ip}
+%{ endfor ~}
+
+[baremetal:children]
+control
+network
+compute
+storage
+monitoring
+
+[all:vars]
+ansible_user=${ssh_user}
+ansible_become=true
+ansible_private_key_file=${ssh_private_key_path}
+ansible_ssh_common_args='-o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null'

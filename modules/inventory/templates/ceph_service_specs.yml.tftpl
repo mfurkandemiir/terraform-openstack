@@ -1,0 +1,67 @@
+---
+
+service_type: mon
+placement:
+  hosts:
+%{ for name in controller_names ~}
+    - ${name}
+%{ endfor ~}
+---
+service_type: mgr
+placement:
+  hosts:
+%{ for name in controller_names ~}
+    - ${name}
+%{ endfor ~}
+---
+service_type: osd
+service_id: default_drive_group
+placement:
+  hosts:
+%{ for name in osd_node_names ~}
+    - ${name}
+%{ endfor ~}
+data_devices:
+  paths:
+    - /dev/vdb
+    - /dev/vdc
+    - /dev/vdd
+---
+service_type: rgw
+service_id: default
+placement:
+  count: 2
+  hosts:
+%{ for name in slice(controller_names, 0, min(2, length(controller_names))) ~}
+    - ${name}
+%{ endfor ~}
+spec:
+  rgw_frontend_port: 7480
+  rgw_realm: default
+  rgw_zone: default
+---
+service_type: crash
+placement:
+  host_pattern: '*'
+---
+service_type: node-exporter
+placement:
+  host_pattern: '*'
+---
+service_type: prometheus
+placement:
+  count: 1
+  hosts:
+    - ${first_controller}
+---
+service_type: grafana
+placement:
+  count: 1
+  hosts:
+    - ${first_controller}
+---
+service_type: alertmanager
+placement:
+  count: 1
+  hosts:
+    - ${first_controller}

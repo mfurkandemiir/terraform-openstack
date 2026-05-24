@@ -1,0 +1,57 @@
+hostname: ${hostname}
+fqdn: ${hostname}.${domain}
+manage_etc_hosts: true
+preserve_hostname: true
+
+disable_root: true
+ssh_pwauth: false
+
+users:
+  - name: ansible
+    gecos: Ansible Automation User
+    groups: [sudo, adm, systemd-journal]
+    shell: /bin/bash
+    sudo: ["ALL=(ALL) NOPASSWD:ALL"]
+    lock_passwd: true
+    ssh_authorized_keys:
+      - ${ssh_public_key}
+
+package_update: true
+package_upgrade: true
+packages:
+  - python3
+  - python3-pip
+  - python3-venv
+  - qemu-guest-agent
+  - chrony
+  - ca-certificates
+  - curl
+  - gnupg
+  - lsb-release
+  - open-iscsi
+  - thin-provisioning-tools
+
+ssh:
+  emit_keys_to_console: false
+
+runcmd:
+  - systemctl enable --now qemu-guest-agent
+  - systemctl enable --now chrony
+  - touch /etc/cloud/cloud-init.disabled
+  - sed -i 's/#PermitRootLogin.*/PermitRootLogin no/' /etc/ssh/sshd_config
+  - sed -i 's/#PasswordAuthentication.*/PasswordAuthentication no/' /etc/ssh/sshd_config
+  - sed -i 's/#MaxAuthTries.*/MaxAuthTries 3/' /etc/ssh/sshd_config
+  - systemctl restart sshd
+  - sysctl -w net.ipv4.ip_forward=1
+  - echo 'net.ipv4.ip_forward=1' >> /etc/sysctl.d/99-openstack.conf
+  - echo 'net.ipv6.conf.all.forwarding=1' >> /etc/sysctl.d/99-openstack.conf
+  - sysctl -p /etc/sysctl.d/99-openstack.conf
+
+growpart:
+  mode: auto
+  devices: ["/"]
+resize_rootfs: true
+
+timezone: UTC
+
+final_message: "cloud-init completed for ${hostname} (role: ${role}) after $UPTIME seconds"

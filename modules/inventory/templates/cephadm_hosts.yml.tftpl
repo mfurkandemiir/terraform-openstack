@@ -1,0 +1,19 @@
+---
+all:
+  vars:
+    ansible_user: ${ssh_user}
+    ansible_become: true
+    ansible_private_key_file: ${ssh_private_key_path}
+    ceph_release: ${ceph_release}
+    ansible_ssh_common_args: '-o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null'
+  children:
+    admin:
+      hosts:
+        ${first_controller}:
+          ansible_host: ${nodes[first_controller].storage_ip}
+    clients:
+      hosts:
+%{ for name in all_node_names ~}
+        ${name}:
+          ansible_host: ${nodes[name].storage_ip}
+%{ endfor ~}

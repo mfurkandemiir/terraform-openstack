@@ -1,0 +1,12 @@
+*.tfstate
+*.tfstate.backup
+.terraform/
+.terraform.lock.hcl
+terraform.tfvars
+ansible/inventory/
+ansible/kolla/
+ansible/cephadm/
+*.iso
+*.img
+*.qcow2
+kolla-venv/
